@@ -6,7 +6,7 @@ import { useMessages, useNavigation } from '@/components/hooks';
 import { Globe, Grid2x2, LayoutDashboard, LinkIcon, PanelsLeftBottom } from '@/components/icons';
 import { MobileMenuButton } from '@/components/input/MobileMenuButton';
 import { UserButton } from '@/components/input/UserButton';
-import { Logo } from '@/components/svg';
+import { MetricFlowLogo } from '@/components/svg';
 import { AdminNav } from './admin/AdminNav';
 import { SettingsNav } from './settings/SettingsNav';
 
@@ -55,7 +55,13 @@ export function MobileNav() {
   ];
 
   return (
-    <Grid columns="auto 1fr" flexGrow={1} backgroundColor="surface-sunken" borderRadius>
+    <Grid
+      columns="auto 1fr"
+      flexGrow={1}
+      backgroundColor="surface"
+      borderRadius
+      style={{ minWidth: 0, border: '1px solid color-mix(in srgb, var(--zen-fg) 8%, transparent)' }}
+    >
       <MobileMenuButton>
         {({ close }) => {
           return (
@@ -81,8 +87,8 @@ export function MobileNav() {
         }}
       </MobileMenuButton>
       <Row alignItems="center" justifyContent="center" flexGrow={1}>
-        <IconLabel icon={<Logo />} style={{ width: 'auto' }}>
-          <Text weight="bold">umami</Text>
+        <IconLabel icon={<MetricFlowLogo />} iconProps={{ color: 'primary' }} style={{ width: 'auto' }}>
+          <Text weight="bold">MetricFlow</Text>
         </IconLabel>
       </Row>
     </Grid>

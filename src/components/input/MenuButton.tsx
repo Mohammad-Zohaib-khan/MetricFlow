@@ -24,7 +24,7 @@ export function MenuButton({
 
   return (
     <DialogTrigger>
-      <Button variant="quiet" isDisabled={isDisabled}>
+      <Button aria-label="More actions" variant="quiet" isDisabled={isDisabled}>
         <Icon>
           <Ellipsis />
         </Icon>

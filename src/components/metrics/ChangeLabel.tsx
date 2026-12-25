@@ -4,12 +4,12 @@ import { ArrowRight } from '@/components/icons';
 
 const STYLES = {
   positive: {
-    color: `var(--zen-status-success)`,
-    background: `var(--zen-status-success-bg)`,
+    color: `var(--mf-positive)`,
+    background: `var(--zen-surface-raised)`,
   },
   negative: {
-    color: `var(--zen-status-error)`,
-    background: `var(--zen-status-error-bg)`,
+    color: `var(--mf-negative)`,
+    background: `var(--zen-surface-raised)`,
   },
   neutral: {
     color: `var(--zen-fg-muted)`,

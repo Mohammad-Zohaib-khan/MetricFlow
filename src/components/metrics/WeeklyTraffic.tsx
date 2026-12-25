@@ -90,7 +90,8 @@ export function WeeklyTraffic({ websiteId }: { websiteId: string }) {
                         height="16px"
                         borderRadius="full"
                         style={{ margin: '0 auto' }}
-                        role="button"
+                        role="img"
+                        aria-label={`${format(getDayOfWeekAsDate(index), 'EEEE', {locale:dateLocale})} ${j}:00, ${t(labels.visitors)} ${count}`}
                       >
                         <Row
                           backgroundColor="primary"

@@ -122,7 +122,11 @@ export function DataGrid({
 
   const viewToggleButton = (
     <TooltipTrigger delay={0}>
-      <Button variant="zero" onPress={handleToggleDisplayMode}>
+      <Button
+        aria-label={displayMode === 'cards' ? t(labels.switchToTableView) : t(labels.switchToCardView)}
+        variant="zero"
+        onPress={handleToggleDisplayMode}
+      >
         <Icon>{displayMode === 'cards' ? <Table2 /> : <LayoutGrid />}</Icon>
       </Button>
       <Tooltip>

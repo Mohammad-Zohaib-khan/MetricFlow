@@ -1,33 +1,49 @@
 ---
 services:
-  umami:
-    image: ghcr.io/umami-software/umami:latest
+  mailpit:
+    image: axllent/mailpit:v1.27
     ports:
-      - "3000:3000"
+      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:1025:1025"
+    restart: always
+  metricflow:
+    image: metricflow:local
+    build: .
+    ports:
+      - "127.0.0.1:3100:3000"
     environment:
-      DATABASE_URL: postgresql://umami:umami@db:5432/umami
+      DATABASE_URL: postgresql://metricflow:${LOCAL_DB_PASSWORD:?Set LOCAL_DB_PASSWORD}@db:5432/metricflow
       # Generate with: openssl rand -hex 32
       APP_SECRET: ${APP_SECRET:?Set APP_SECRET in your .env file}
       # Required for two-factor authentication, generate with: openssl rand -hex 32
-      TWO_FACTOR_ENCRYPTION_KEY: replace-me-with-a-64-character-hex-string
+      TWO_FACTOR_ENCRYPTION_KEY: "${TWO_FACTOR_ENCRYPTION_KEY:?Set a random 64-character hex key}"
+      DISABLE_TELEMETRY: "1"
+      DISABLE_UPDATES: "1"
+      APP_URL: http://localhost:3100
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
     depends_on:
       db:
         condition: service_healthy
     init: true
     restart: always
     healthcheck:
-      test: ["CMD-SHELL", "curl http://localhost:3000/api/heartbeat"]
+      test: ["CMD-SHELL", "curl -fsS http://localhost:3000/api/heartbeat"]
       interval: 5s
       timeout: 5s
       retries: 5
   db:
     image: postgres:15-alpine
+    ports:
+      - "127.0.0.1:5455:5432"
     environment:
-      POSTGRES_DB: umami
-      POSTGRES_USER: umami
-      POSTGRES_PASSWORD: umami
+      POSTGRES_DB: metricflow
+      POSTGRES_USER: metricflow
+      POSTGRES_PASSWORD: ${LOCAL_DB_PASSWORD:?Set LOCAL_DB_PASSWORD}
     volumes:
-      - umami-db-data:/var/lib/postgresql/data
+      - metricflow-db-data:/var/lib/postgresql/data
     restart: always
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
@@ -35,4 +51,4 @@ services:
       timeout: 5s
       retries: 5
 volumes:
-  umami-db-data:
+  metricflow-db-data:

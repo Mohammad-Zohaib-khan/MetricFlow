@@ -3,6 +3,9 @@ import redis from '@/lib/redis';
 import { parseRequest } from '@/lib/request';
 import { POST } from './route';
 
+vi.mock('@/lib/prisma', () => ({ default: { client: { authToken: { upsert: vi.fn() } } } }));
+vi.mock('@/lib/auth', () => ({ sessionDigest: vi.fn() }));
+
 vi.mock('@/lib/redis', () => ({
   default: {
     enabled: true,

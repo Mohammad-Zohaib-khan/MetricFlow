@@ -30,7 +30,7 @@ export function MobileMenuButton({
 
   return (
     <DialogTrigger isOpen={isOpen} onOpenChange={handleOpenChange}>
-      <Button>
+      <Button aria-label="Navigation menu">
         <Icon>
           <Menu />
         </Icon>

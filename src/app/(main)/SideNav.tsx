@@ -25,7 +25,7 @@ import {
   PanelsLeftBottom,
 } from '@/components/icons';
 import { UserButton } from '@/components/input/UserButton';
-import { Logo } from '@/components/svg';
+import { MetricFlowLogo } from '@/components/svg';
 
 export function SideNav(props: any) {
   const { t, labels } = useMessages();
@@ -83,6 +83,7 @@ export function SideNav(props: any) {
         width: isCollapsed ? '60px' : '240px',
         transition: 'width 0.2s ease-in-out',
         overflow: 'hidden',
+        boxShadow: '0 1px 2px rgba(15, 23, 42, 0.04)',
       }}
     >
       <Row
@@ -98,8 +99,8 @@ export function SideNav(props: any) {
           flexGrow="1"
         >
           {!isCollapsed && (
-            <IconLabel icon={<Logo />}>
-              <Text weight="bold">umami</Text>
+            <IconLabel icon={<MetricFlowLogo />} iconProps={{ color: 'primary' }}>
+              <Text weight="bold">MetricFlow</Text>
             </IconLabel>
           )}
           <PanelButton />
@@ -170,6 +171,7 @@ const PanelButton = (props: ButtonProps) => {
   const [isCollapsed, setIsCollapsed] = useGlobalState('sidenav-collapsed', false);
   return (
     <Button
+      aria-label="Toggle sidebar"
       onPress={() => setIsCollapsed(!isCollapsed)}
       variant="zero"
       {...props}

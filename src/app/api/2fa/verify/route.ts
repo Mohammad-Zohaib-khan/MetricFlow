@@ -52,7 +52,7 @@ export async function POST(request: Request) {
   const userId = payload.userId as string;
   const user = await getUser(userId, { includePassword: true });
 
-  if (!user) {
+  if (!user || payload.pwd!==hash(user.password)) {
     return unauthorized();
   }
 
@@ -140,7 +140,7 @@ export async function POST(request: Request) {
   if (redis.enabled) {
     fullToken = await saveAuth({ userId: id, role, pwd });
   } else {
-    fullToken = createSecureToken({ userId: id, role, pwd }, secret());
+    fullToken = createSecureToken({ userId: id, role, pwd }, secret(), { expiresIn: '24h' });
   }
 
   const teams = await addTeamBillingStatus(await getAllUserTeams(id));

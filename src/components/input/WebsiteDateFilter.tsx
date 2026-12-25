@@ -65,12 +65,12 @@ export function WebsiteDateFilter({
     <Row wrap="wrap" gap>
       {showButtons && !isAllTime && !isCustomRange && (
         <Row gap="1">
-          <Button onPress={() => handleIncrement(-1)} variant="outline">
+          <Button aria-label="Previous period" onPress={() => handleIncrement(-1)} variant="outline">
             <Icon rotate={180}>
               <ChevronRight />
             </Icon>
           </Button>
-          <Button onPress={() => handleIncrement(1)} variant="outline" isDisabled={disableForward}>
+          <Button aria-label="Next period" onPress={() => handleIncrement(1)} variant="outline" isDisabled={disableForward}>
             <Icon>
               <ChevronRight />
             </Icon>
@@ -78,6 +78,7 @@ export function WebsiteDateFilter({
         </Row>
       )}
       <DateFilter
+        buttonProps={{'aria-label':'Date range'}}
         className="min-w-[200px]"
         value={dateValue}
         onChange={handleChange}
@@ -91,7 +92,7 @@ export function WebsiteDateFilter({
             <Select
               value={compare}
               onChange={handleSelect}
-              buttonProps={{ style: { width: 200 } }}
+              buttonProps={{ 'aria-label':'Comparison period', style: { width: 200 } }}
               popoverProps={{ style: { width: 200 } }}
             >
               <ListItem id="prev">{t(labels.previousPeriod)}</ListItem>

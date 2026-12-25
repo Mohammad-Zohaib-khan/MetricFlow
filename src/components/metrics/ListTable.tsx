@@ -16,6 +16,18 @@ interface ListData {
   percent: number;
 }
 
+function ListTableRow({
+  index,
+  style,
+  data,
+  getRow,
+}: RowComponentProps<{
+  data: ListData[];
+  getRow: (row: ListData, index: number) => ReactNode;
+}>) {
+  return <div style={style}>{getRow(data[index], index)}</div>;
+}
+
 export interface ListTableProps {
   data?: ListData[];
   title?: string;
@@ -64,10 +76,6 @@ export function ListTable({
     );
   };
 
-  const ListTableRow = ({ index, style }: RowComponentProps) => {
-    return <div style={style}>{getRow(data[index], index)}</div>;
-  };
-
   return (
     <Column gap>
       <Grid
@@ -90,7 +98,7 @@ export function ListTable({
             rowCount={data.length}
             rowHeight={ITEM_SIZE}
             rowComponent={ListTableRow}
-            rowProps={{}}
+            rowProps={{ data, getRow }}
           />
         ) : (
           data.map(getRow)

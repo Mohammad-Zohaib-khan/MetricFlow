@@ -82,6 +82,7 @@ export function WebsiteSelect({
       onOpenChange={handleOpenChange}
       renderValue={renderValue}
       buttonProps={{
+        'aria-label': name || t(labels.selectWebsite),
         ...buttonProps,
         className: [
           'border-transparent bg-transparent shadow-none hover:border-transparent hover:bg-interactive active:bg-interactive-hover',

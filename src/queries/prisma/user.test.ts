@@ -36,6 +36,9 @@ describe('getUserByUsername', () => {
         role: true,
         createdAt: true,
         twoFactorRequired: true,
+        email: true,
+        emailVerifiedAt: true,
+        googleSub: true,
       },
     });
   });
@@ -54,6 +57,9 @@ describe('getUserByUsername', () => {
         role: true,
         createdAt: true,
         twoFactorRequired: true,
+        email: true,
+        emailVerifiedAt: true,
+        googleSub: true,
       },
     });
   });

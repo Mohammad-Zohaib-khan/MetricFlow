@@ -116,7 +116,7 @@ test.describe('Auth', () => {
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ ok: true });
-    // Without Redis the stateless token remains valid, so no follow-up 401 is asserted.
+    expect((await api.bearer(token).post('/api/auth/verify')).status).toBe(401);
   });
 
   test('POST /api/auth/logout requires a session', async ({ api, apiKey }) => {

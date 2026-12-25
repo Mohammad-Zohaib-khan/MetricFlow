@@ -44,6 +44,7 @@ const prismaMocks = vi.hoisted(() => ({
 vi.mock('@/lib/prisma', () => ({
   default: {
     client: {
+      authToken: { findUnique: vi.fn().mockResolvedValue(null) },
       twoFactorAuth: { findUnique: prismaMocks.findTwoFactorAuth },
       board: { findUnique: prismaMocks.findBoard },
       website: { findMany: prismaMocks.findWebsites },
@@ -221,7 +222,11 @@ describe('checkAuth api keys', () => {
   });
 
   test('does not treat a jwt as an api key', async () => {
-    parseSecureTokenMock.mockReturnValue({ userId: 'user-1' } as any);
+    parseSecureTokenMock.mockReturnValue({
+      exp: Math.floor(Date.now() / 1000) + 60,
+      userId: 'user-1',
+      pwd: hash(PASSWORD_HASH),
+    } as any);
     mockUser();
 
     const result = await checkAuth(authedRequest());
@@ -235,7 +240,11 @@ describe('checkAuth 2FA partial token', () => {
   // GHSA-vj8c-fvjv-rpg2: the partial token issued after the password step of a
   // 2FA login must not be usable as a session on protected routes.
   test('rejects a partial-auth token on a protected route', async () => {
-    parseSecureTokenMock.mockReturnValue({ userId: 'user-1', type: 'partial-auth' } as any);
+    parseSecureTokenMock.mockReturnValue({
+      exp: Math.floor(Date.now() / 1000) + 60,
+      userId: 'user-1',
+      type: 'partial-auth',
+    } as any);
     mockUser();
 
     const result = await checkAuth(authedRequest());
@@ -246,6 +255,7 @@ describe('checkAuth 2FA partial token', () => {
 
   test('rejects a partial-auth token even when it carries a matching password fingerprint', async () => {
     parseSecureTokenMock.mockReturnValue({
+      exp: Math.floor(Date.now() / 1000) + 60,
       userId: 'user-1',
       type: 'partial-auth',
       pwd: hash(PASSWORD_HASH),
@@ -259,7 +269,11 @@ describe('checkAuth 2FA partial token', () => {
 
   test('rejects a partial-auth token in Redis mode', async () => {
     redisMock.enabled = true;
-    parseSecureTokenMock.mockReturnValue({ userId: 'user-1', type: 'partial-auth' } as any);
+    parseSecureTokenMock.mockReturnValue({
+      exp: Math.floor(Date.now() / 1000) + 60,
+      userId: 'user-1',
+      type: 'partial-auth',
+    } as any);
     mockUser();
 
     const result = await checkAuth(authedRequest());
@@ -271,7 +285,11 @@ describe('checkAuth 2FA partial token', () => {
 
 describe('checkAuth password fingerprint', () => {
   test('authorizes a stateless token whose fingerprint matches the current password', async () => {
-    parseSecureTokenMock.mockReturnValue({ userId: 'user-1', pwd: hash(PASSWORD_HASH) } as any);
+    parseSecureTokenMock.mockReturnValue({
+      exp: Math.floor(Date.now() / 1000) + 60,
+      userId: 'user-1',
+      pwd: hash(PASSWORD_HASH),
+    } as any);
     mockUser();
 
     const result = await checkAuth(authedRequest());
@@ -279,18 +297,22 @@ describe('checkAuth password fingerprint', () => {
     expect(result?.user?.id).toBe('user-1');
   });
 
-  test('authorizes a legacy stateless token that does not include a password fingerprint', async () => {
-    parseSecureTokenMock.mockReturnValue({ userId: 'user-1' } as any);
+  test('rejects a legacy stateless token that does not include a password fingerprint', async () => {
+    parseSecureTokenMock.mockReturnValue({
+      exp: Math.floor(Date.now() / 1000) + 60,
+      userId: 'user-1',
+    } as any);
     mockUser();
 
     const result = await checkAuth(authedRequest());
 
-    expect(result?.user?.id).toBe('user-1');
+    expect(result).toBeNull();
   });
 
   test('rejects a stateless token whose fingerprint predates a password change', async () => {
     // Token minted against the old password must stop working once the password changes.
     parseSecureTokenMock.mockReturnValue({
+      exp: Math.floor(Date.now() / 1000) + 60,
       userId: 'user-1',
       pwd: hash('old-password-hash'),
     } as any);
@@ -302,7 +324,11 @@ describe('checkAuth password fingerprint', () => {
   });
 
   test('does not expose the password hash on the returned user', async () => {
-    parseSecureTokenMock.mockReturnValue({ userId: 'user-1', pwd: hash(PASSWORD_HASH) } as any);
+    parseSecureTokenMock.mockReturnValue({
+      exp: Math.floor(Date.now() / 1000) + 60,
+      userId: 'user-1',
+      pwd: hash(PASSWORD_HASH),
+    } as any);
     mockUser();
 
     const result = await checkAuth(authedRequest());
@@ -314,6 +340,7 @@ describe('checkAuth password fingerprint', () => {
     const systemUserId = '41e2b680-648e-4b09-bcd7-3e2b10c06264';
     const systemUserPasswordHash = '$2b$10$BUli0c.muyCW1ErNJc3jL.vFRFtFJWrT8/GcR4A.sUdCznaXiqFXa';
     parseSecureTokenMock.mockReturnValue({
+      exp: Math.floor(Date.now() / 1000) + 60,
       userId: systemUserId,
       pwd: hash(systemUserPasswordHash),
     } as any);
@@ -326,7 +353,9 @@ describe('checkAuth password fingerprint', () => {
 
   test('authorizes a Redis session whose fingerprint matches the current password', async () => {
     redisMock.enabled = true;
-    parseSecureTokenMock.mockReturnValue({ authKey: 'auth:session-key' } as any);
+    parseSecureTokenMock.mockReturnValue({
+      authKey: 'auth:session-key',
+    } as any);
     redisMock.client.get.mockResolvedValue({ userId: 'user-1', pwd: hash(PASSWORD_HASH) });
     mockUser();
 
@@ -337,7 +366,9 @@ describe('checkAuth password fingerprint', () => {
 
   test('rejects a Redis session whose fingerprint predates a password change', async () => {
     redisMock.enabled = true;
-    parseSecureTokenMock.mockReturnValue({ authKey: 'auth:session-key' } as any);
+    parseSecureTokenMock.mockReturnValue({
+      authKey: 'auth:session-key',
+    } as any);
     redisMock.client.get.mockResolvedValue({ userId: 'user-1', pwd: hash('old-password-hash') });
     mockUser();
 
@@ -348,7 +379,9 @@ describe('checkAuth password fingerprint', () => {
 
   test('refreshes the session TTL so an active user is not signed out', async () => {
     redisMock.enabled = true;
-    parseSecureTokenMock.mockReturnValue({ authKey: 'auth:session-key' } as any);
+    parseSecureTokenMock.mockReturnValue({
+      authKey: 'auth:session-key',
+    } as any);
     redisMock.client.get.mockResolvedValue({
       userId: 'user-1',
       pwd: hash(PASSWORD_HASH),
@@ -363,7 +396,9 @@ describe('checkAuth password fingerprint', () => {
 
   test('leaves a session stored without a window at its original expiry', async () => {
     redisMock.enabled = true;
-    parseSecureTokenMock.mockReturnValue({ authKey: 'auth:session-key' } as any);
+    parseSecureTokenMock.mockReturnValue({
+      authKey: 'auth:session-key',
+    } as any);
     redisMock.client.get.mockResolvedValue({ userId: 'user-1', pwd: hash(PASSWORD_HASH) });
     mockUser();
 
@@ -375,7 +410,9 @@ describe('checkAuth password fingerprint', () => {
 
   test('refreshes using the window the session was created with', async () => {
     redisMock.enabled = true;
-    parseSecureTokenMock.mockReturnValue({ authKey: 'auth:session-key' } as any);
+    parseSecureTokenMock.mockReturnValue({
+      authKey: 'auth:session-key',
+    } as any);
     redisMock.client.get.mockResolvedValue({
       userId: 'user-1',
       pwd: hash(PASSWORD_HASH),
@@ -390,7 +427,9 @@ describe('checkAuth password fingerprint', () => {
 
   test('does not refresh the TTL of a session rejected by a password change', async () => {
     redisMock.enabled = true;
-    parseSecureTokenMock.mockReturnValue({ authKey: 'auth:session-key' } as any);
+    parseSecureTokenMock.mockReturnValue({
+      authKey: 'auth:session-key',
+    } as any);
     redisMock.client.get.mockResolvedValue({ userId: 'user-1', pwd: hash('old-password-hash') });
     mockUser();
 
@@ -401,7 +440,9 @@ describe('checkAuth password fingerprint', () => {
 
   test('still authorizes when refreshing the TTL fails', async () => {
     redisMock.enabled = true;
-    parseSecureTokenMock.mockReturnValue({ authKey: 'auth:session-key' } as any);
+    parseSecureTokenMock.mockReturnValue({
+      authKey: 'auth:session-key',
+    } as any);
     redisMock.client.get.mockResolvedValue({
       userId: 'user-1',
       pwd: hash(PASSWORD_HASH),
@@ -606,6 +647,7 @@ describe('checkAuth required 2FA setup', () => {
     // Without this flag a password alone would grant full access to accounts the admin requires
     // to use 2FA; parseRequest uses it to limit the session to the setup routes.
     parseSecureTokenMock.mockReturnValue({
+      exp: Math.floor(Date.now() / 1000) + 60,
       userId: 'user-1',
       pwd: hash(PASSWORD_HASH),
       twoFactorSetup: true,
@@ -620,7 +662,12 @@ describe('checkAuth required 2FA setup', () => {
   });
 
   test('keeps a setup that was started but not confirmed restricted', async () => {
-    parseSecureTokenMock.mockReturnValue({ userId: 'user-1', twoFactorSetup: true } as any);
+    parseSecureTokenMock.mockReturnValue({
+      exp: Math.floor(Date.now() / 1000) + 60,
+      userId: 'user-1',
+      pwd: hash(PASSWORD_HASH),
+      twoFactorSetup: true,
+    } as any);
     mockUser();
     prismaMocks.findTwoFactorAuth.mockResolvedValue({ isEnabled: false });
 
@@ -630,7 +677,12 @@ describe('checkAuth required 2FA setup', () => {
   });
 
   test('lifts the restriction on the same token once 2FA is enabled', async () => {
-    parseSecureTokenMock.mockReturnValue({ userId: 'user-1', twoFactorSetup: true } as any);
+    parseSecureTokenMock.mockReturnValue({
+      exp: Math.floor(Date.now() / 1000) + 60,
+      userId: 'user-1',
+      pwd: hash(PASSWORD_HASH),
+      twoFactorSetup: true,
+    } as any);
     mockUser();
     prismaMocks.findTwoFactorAuth.mockResolvedValue({ isEnabled: true });
 
@@ -641,7 +693,9 @@ describe('checkAuth required 2FA setup', () => {
 
   test('flags a Redis session issued before required 2FA was set up', async () => {
     redisMock.enabled = true;
-    parseSecureTokenMock.mockReturnValue({ authKey: 'auth:session-key' } as any);
+    parseSecureTokenMock.mockReturnValue({
+      authKey: 'auth:session-key',
+    } as any);
     redisMock.client.get.mockResolvedValue({
       userId: 'user-1',
       pwd: hash(PASSWORD_HASH),
@@ -656,7 +710,11 @@ describe('checkAuth required 2FA setup', () => {
   });
 
   test('does not look up 2FA for ordinary sessions', async () => {
-    parseSecureTokenMock.mockReturnValue({ userId: 'user-1', pwd: hash(PASSWORD_HASH) } as any);
+    parseSecureTokenMock.mockReturnValue({
+      exp: Math.floor(Date.now() / 1000) + 60,
+      userId: 'user-1',
+      pwd: hash(PASSWORD_HASH),
+    } as any);
     mockUser();
 
     const result: any = await checkAuth(authedRequest());
@@ -680,7 +738,11 @@ describe('createSessionToken', () => {
       password: NEW_PASSWORD_HASH,
     });
 
-    parseSecureTokenMock.mockReturnValue(session);
+    expect(createSecureTokenMock.mock.calls.at(-1)?.[2]).toEqual({ expiresIn: '24h' });
+    parseSecureTokenMock.mockReturnValue({
+      ...session,
+      exp: Math.floor(Date.now() / 1000) + 86400,
+    });
     mockUser({ password: NEW_PASSWORD_HASH });
     expect((await checkAuth(authedRequest()))?.user?.id).toBe('user-1');
 

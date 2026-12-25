@@ -17,8 +17,8 @@ export const PARTIAL_AUTH_TOKEN_TYPE = 'partial-auth';
 // Lifetime of a Redis-backed auth session, refreshed on every authenticated
 // request so an active user is never signed out.
 export const AUTH_SESSION_TTL = 60 * 60 * 24 * 30;
-export const HOMEPAGE_URL = 'https://umami.is';
-export const DOCS_URL = 'https://umami.is/docs';
+export const HOMEPAGE_URL = 'http://localhost:3100';
+export const DOCS_URL = '/guide.html';
 export const REPO_URL = 'https://github.com/umami-software/umami';
 export const UPDATES_URL = 'https://api.umami.is/v1/updates';
 export const TELEMETRY_PIXEL = 'https://i.umami.is/a.png';

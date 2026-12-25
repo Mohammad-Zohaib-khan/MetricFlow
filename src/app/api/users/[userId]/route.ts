@@ -5,6 +5,7 @@ import { badRequest, json, notFound, ok, unauthorized } from '@/lib/response';
 import { userRoleParam } from '@/lib/schema';
 import { canDeleteUser, canUpdateUser, canViewUser } from '@/permissions';
 import { deleteUser, getUser, getUserByUsername, updateUser } from '@/queries/prisma';
+import prisma from '@/lib/prisma';
 
 export async function GET(request: Request, { params }: { params: Promise<{ userId: string }> }) {
   const { auth, error } = await parseRequest(request);
@@ -49,6 +50,15 @@ export async function POST(request: Request, { params }: { params: Promise<{ use
 
   if (!user) {
     return notFound();
+  }
+
+  if (role && role !== 'admin' && user.role === 'admin') {
+    const activeAdmins = await prisma.client.user.count({
+      where: { role: 'admin', deletedAt: null },
+    });
+    if (activeAdmins <= 1) {
+      return badRequest({ message: 'The last active administrator cannot be demoted.' });
+    }
   }
 
   const data: any = {};
@@ -99,6 +109,16 @@ export async function DELETE(
 
   if (userId === auth.user.id) {
     return badRequest({ message: 'You cannot delete yourself.' });
+  }
+
+  const target = await getUser(userId);
+  if (target?.role === 'admin') {
+    const activeAdmins = await prisma.client.user.count({
+      where: { role: 'admin', deletedAt: null },
+    });
+    if (activeAdmins <= 1) {
+      return badRequest({ message: 'The last active administrator cannot be deleted.' });
+    }
   }
 
   await deleteUser(userId);

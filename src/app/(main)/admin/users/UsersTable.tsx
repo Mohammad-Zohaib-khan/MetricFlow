@@ -50,7 +50,7 @@ export function UsersTable({
           {(row: any) => <DateDistance date={new Date(row.createdAt)} />}
         </DataColumn>
         {showActions && (
-          <DataColumn id="action" align="end" width="100px">
+          <DataColumn id="action" label={t(labels.actions)} align="end" width="100px">
             {(row: any) => {
               const { id } = row;
 

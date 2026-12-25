@@ -47,3 +47,11 @@ describe('createSecureToken/parseSecureToken', () => {
     expect(parseSecureToken('garbage', SECRET)).toBeNull();
   });
 });
+
+test('stateless sessions expire at 24 hours', () => {
+  const now = Math.floor(Date.now() / 1000);
+  const token = createSecureToken({ userId: 'test', iat: now - 86400 }, SECRET, {
+    expiresIn: '24h',
+  });
+  expect(parseSecureToken(token, SECRET)).toBeNull();
+});

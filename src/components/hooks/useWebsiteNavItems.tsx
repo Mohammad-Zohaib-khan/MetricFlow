@@ -66,6 +66,12 @@ export function useWebsiteNavItems(websiteId: string) {
           path: renderPath('/compare'),
         },
         {
+          id: 'weekly-kpi',
+          label: 'Weekly KPI',
+          icon: <ChartPie />,
+          path: renderPath('/weekly-kpi'),
+        },
+        {
           id: 'breakdown',
           label: t(labels.breakdown),
           icon: <Sheet />,

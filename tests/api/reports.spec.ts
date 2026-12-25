@@ -210,6 +210,81 @@ test.describe('Saved reports', () => {
     expect(unknown.status).toBe(404);
   });
 
+  test('saved funnel and goal detail endpoints enforce authorization and return data', async ({
+    admin,
+    viewer,
+    seed,
+  }) => {
+    const funnel = await admin.post('/api/reports', {
+      websiteId: seed.website.id,
+      type: 'funnel',
+      name: uniqueName('saved-funnel-detail'),
+      parameters: {
+        window: 60,
+        steps: [
+          { type: 'path', value: '/' },
+          { type: 'path', value: '/pricing' },
+        ],
+      },
+    });
+    const goal = await admin.post('/api/reports', {
+      websiteId: seed.website.id,
+      type: 'goal',
+      name: uniqueName('saved-goal-detail'),
+      parameters: { type: 'path', value: '/' },
+    });
+
+    expect(funnel.status).toBe(200);
+    expect(goal.status).toBe(200);
+
+    const params = dateRange(seed, { timezone: 'UTC', unit: 'day' });
+    const funnelId = funnel.body.id;
+    const goalId = goal.body.id;
+    const funnelBreakdown = await admin.get(
+      `/api/websites/${seed.website.id}/funnels/${funnelId}/breakdown`,
+      { params: { ...params, field: 'browser' } },
+    );
+    const funnelChart = await admin.get(
+      `/api/websites/${seed.website.id}/funnels/${funnelId}/chart`,
+      { params },
+    );
+    const funnelTimes = await admin.get(
+      `/api/websites/${seed.website.id}/funnels/${funnelId}/times`,
+      { params },
+    );
+    const goalBreakdown = await admin.get(
+      `/api/websites/${seed.website.id}/goals/${goalId}/breakdown`,
+      { params: { ...params, field: 'browser' } },
+    );
+    const goalChart = await admin.get(
+      `/api/websites/${seed.website.id}/goals/${goalId}/chart`,
+      { params },
+    );
+    const goalSummary = await admin.get(
+      `/api/websites/${seed.website.id}/goals/${goalId}/summary`,
+      { params },
+    );
+
+    expect(funnelBreakdown.status).toBe(200);
+    expect(funnelChart.status).toBe(200);
+    expect(funnelTimes.status).toBe(200);
+    expect(goalBreakdown.status).toBe(200);
+    expect(goalChart.status).toBe(200);
+    expect(goalSummary.status).toBe(200);
+
+    expect(
+      (
+        await viewer.get(
+          `/api/websites/${seed.website.id}/funnels/${funnelId}/chart`,
+          { params },
+        )
+      ).status,
+    ).toBe(401);
+
+    await admin.del(`/api/reports/${funnelId}`);
+    await admin.del(`/api/reports/${goalId}`);
+  });
+
   test('DELETE /api/reports/{reportId} deletes a report', async ({ admin, viewer }) => {
     const denied = await viewer.del(`/api/reports/${reportId}`);
     const response = await admin.del(`/api/reports/${reportId}`);

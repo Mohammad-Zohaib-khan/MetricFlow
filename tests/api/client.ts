@@ -6,6 +6,7 @@ export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 export interface ApiRequestOptions {
   /** JSON-serialised unless a string is given (sent verbatim). */
   data?: unknown;
+  maxRedirects?: number;
   params?: Record<string, string | number | boolean | undefined>;
   headers?: Record<string, string>;
 }
@@ -52,6 +53,7 @@ export class ApiClient {
 
     const response = await this.context.fetch(path, {
       method,
+      maxRedirects: options.maxRedirects,
       data: options.data,
       params: params as Record<string, string | number | boolean>,
       headers: { ...this.headers, ...options.headers },

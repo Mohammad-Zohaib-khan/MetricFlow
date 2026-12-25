@@ -1,0 +1,109 @@
+.shell {
+  position: relative;
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(360px, 0.88fr);
+  background: #fbfaf7;
+  overflow: hidden;
+}
+
+.story {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  padding: clamp(32px, 7vw, 96px);
+  background:
+    radial-gradient(circle at 78% 18%, rgba(198, 149, 55, 0.16), transparent 29%),
+    linear-gradient(145deg, #fffdf7 0%, #f7f2e7 100%);
+  border-right: 1px solid rgba(156, 121, 48, 0.12);
+}
+
+.story::after {
+  content: "";
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  right: -140px;
+  top: -140px;
+  border: 1px solid color-mix(in srgb, var(--zen-primary) 18%, transparent);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 48px color-mix(in srgb, var(--zen-primary) 4%, transparent),
+    0 0 0 96px color-mix(in srgb, var(--zen-primary) 3%, transparent);
+}
+
+.storyContent {
+  position: relative;
+  z-index: 1;
+  max-width: 520px;
+}
+
+.eyebrow {
+  margin-bottom: 18px;
+  color: #806743;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.storyTitle {
+  margin: 0 0 16px;
+  font-size: clamp(36px, 5vw, 64px);
+  line-height: 0.98;
+  letter-spacing: -0.055em;
+  color: #171715;
+}
+
+.storyText {
+  max-width: 480px;
+  color: #68645b;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.formArea {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 32px;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.82)),
+    radial-gradient(circle at 100% 0%, rgba(201, 160, 73, 0.12), transparent 35%);
+}
+
+.formCard {
+  width: min(390px, 100%);
+  padding: 32px;
+  border: 1px solid rgba(156, 121, 48, 0.14);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 24px 70px rgba(82, 63, 25, 0.11);
+}
+
+@media (max-width: 840px) {
+  .shell {
+    grid-template-columns: 1fr;
+  }
+
+  .story {
+    display: none;
+  }
+
+  .formArea {
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  .formCard {
+    box-shadow: none;
+  }
+}
+
+:global([data-theme="dark"]) .formCard, :global([data-theme="dark"]) .formArea {
+  background: #1c1c1f;
+  color: #f8f6f1;
+}
+.formCard input { max-width: 100%; }
+@media(max-width:420px){ .formCard { padding: 20px; } }

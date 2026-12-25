@@ -21,7 +21,7 @@ x-umami-service: &umami-service
     args:
       SKIP_BUILD_GEO: ${SKIP_BUILD_GEO:-1}
   ports:
-    - "${UMAMI_TEST_PORT:-3100}:3000"
+    - "127.0.0.1:${UMAMI_TEST_PORT:-3100}:3000"
   init: true
   healthcheck:
     test: ["CMD-SHELL", "curl -fsS http://localhost:3000/api/heartbeat || exit 1"]
@@ -39,10 +39,24 @@ x-umami-env: &umami-env
   DISABLE_TELEMETRY: "1"
   DISABLE_UPDATES: "1"
   MCP_ENABLED: "1"
+  APP_URL: http://localhost:${UMAMI_TEST_PORT:-3100}
+  GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+  GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+  SMTP_HOST: mailpit
+  SMTP_PORT: "1025"
+  SMTP_FROM: "MetricFlow <no-reply@metricflow.local>"
 
 services:
+  mailpit:
+    image: axllent/mailpit:v1.27
+    profiles: [postgres, clickhouse]
+    ports:
+      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:1025:1025"
   db:
     image: postgres:15-alpine
+    ports:
+      - "127.0.0.1:5433:5432"
     environment:
       POSTGRES_DB: umami
       POSTGRES_USER: umami

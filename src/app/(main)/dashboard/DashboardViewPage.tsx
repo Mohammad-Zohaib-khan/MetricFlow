@@ -3,23 +3,28 @@ import { Column } from '@umami/react-zen';
 import { useEffect } from 'react';
 import { BoardControls } from '@/app/(main)/boards/[boardId]/BoardControls';
 import { BoardViewBody } from '@/app/(main)/boards/[boardId]/BoardViewBody';
-import { Empty } from '@/components/common/Empty';
 import { PageBody } from '@/components/common/PageBody';
-import { useBoard, useMessages, useNavigation } from '@/components/hooks';
+import { useBoard, useNavigation } from '@/components/hooks';
 import { DashboardProvider } from './DashboardProvider';
 import { DashboardViewHeader } from './DashboardViewHeader';
+import { ReferenceDashboard } from './ReferenceDashboard';
 
-function DashboardContent() {
+function DashboardShell() {
   const { board } = useBoard();
-  const { t, messages } = useMessages();
   const rows = board?.parameters?.rows ?? [];
   const hasComponents = rows.some(row => row.columns?.some(column => !!column.component));
 
   if (!hasComponents) {
-    return <Empty message={t(messages.emptyDashboard)} />;
+    return <ReferenceDashboard />;
   }
 
-  return <BoardViewBody />;
+  return (
+    <Column>
+      <DashboardViewHeader />
+      <BoardControls />
+      <BoardViewBody />
+    </Column>
+  );
 }
 
 export function DashboardViewPage() {
@@ -38,11 +43,7 @@ export function DashboardViewPage() {
   return (
     <DashboardProvider>
       <PageBody>
-        <Column>
-          <DashboardViewHeader />
-          <BoardControls />
-          <DashboardContent />
-        </Column>
+        <DashboardShell />
       </PageBody>
     </DashboardProvider>
   );

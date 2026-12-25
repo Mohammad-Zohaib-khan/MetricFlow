@@ -74,6 +74,11 @@ export async function checkApiKeyAuth(request: Request, token: string) {
   };
 }
 
+export function sessionDigest(token: string) {
+  // Canonicalize the encrypted bearer before hashing for the logout denylist.
+  return hash(Buffer.from(token, 'base64').toString('base64'));
+}
+
 export async function checkAuth(request: Request) {
   const token = getBearerToken(request);
 
@@ -98,12 +103,20 @@ export async function checkAuth(request: Request) {
   const { userId, authKey } = payload || {};
 
   if (userId) {
-    user = await getUser(userId, { includePassword: true });
+    if (!payload.exp || !payload.pwd) return null;
+    const [account, revoked] = await Promise.all([
+      getUser(userId, { includePassword: true }),
+      prisma.client.authToken.findUnique({
+        where: {tokenHash: sessionDigest(token)},
+        select: {id:true},
+      }),
+    ]);
+    if (revoked) return null;
+    user = account;
     twoFactorSetup = !!payload.twoFactorSetup;
 
     // Reject tokens issued before the current password.
-    // Allow legacy stateless tokens that were minted without a password fingerprint.
-    if (user && payload.pwd && hash(user.password) !== payload.pwd) {
+    if (user && hash(user.password) !== payload.pwd) {
       user = null;
     }
   } else if (redis.enabled && authKey) {
@@ -113,8 +126,7 @@ export async function checkAuth(request: Request) {
       user = await getUser(key.userId, { includePassword: true });
       twoFactorSetup = !!key.twoFactorSetup;
 
-      // Only enforce password-change invalidation for sessions that include a password fingerprint.
-      if (user && key.pwd && hash(user.password) !== key.pwd) {
+      if (user && hash(user.password) !== key.pwd) {
         user = null;
       }
 
@@ -193,7 +205,7 @@ export async function createSessionToken(user: { id: string; role: string; passw
   // Bind token to password hash so a password change invalidates old tokens.
   const session = { userId: user.id, role: user.role, pwd: hash(user.password) };
 
-  return redis.enabled ? saveAuth(session) : createSecureToken(session, secret());
+  return redis.enabled ? saveAuth(session) : createSecureToken(session, secret(), { expiresIn: '24h' });
 }
 
 export function hasPermission(role: string, permission: string | string[]) {

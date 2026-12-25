@@ -29,6 +29,7 @@ export function PageHeader({
       paddingY="6"
       marginBottom="6"
       border={showBorder ? 'bottom' : undefined}
+      style={{ minHeight: 104 }}
     >
       <Column gap="2">
         {label}

@@ -115,6 +115,7 @@ export function App({ children }) {
         <TopNav />
         <Column
           alignItems="center"
+          role="main"
           aria-hidden={accessBlocked || undefined}
           style={accessBlocked ? { pointerEvents: 'none' } : undefined}
         >

@@ -42,6 +42,9 @@ async function findUser(criteria: Prisma.UserFindUniqueArgs, options: GetUserOpt
       role: true,
       createdAt: true,
       twoFactorRequired: true,
+      email: true,
+      emailVerifiedAt: true,
+      googleSub: true,
     },
   });
 }
@@ -92,6 +95,7 @@ export async function createUser(data: {
   username: string;
   password: string;
   role: Role;
+  email?: string;
 }) {
   return prisma.client.user.create({
     data,

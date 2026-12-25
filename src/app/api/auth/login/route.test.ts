@@ -139,6 +139,7 @@ test('POST limits the session to 2FA setup when 2FA is required but not set up',
   expect(mocks.createSecureToken).toHaveBeenCalledWith(
     { userId: 'user-1', role: 'admin', pwd: 'pwd-fingerprint', twoFactorSetup: true },
     'app-secret',
+    { expiresIn: '24h' },
   );
   expect(response.status).toBe(200);
 });
@@ -151,6 +152,7 @@ test('POST issues an unrestricted session when 2FA is not required', async () =>
   expect(mocks.createSecureToken).toHaveBeenCalledWith(
     { userId: 'user-1', role: 'admin', pwd: 'pwd-fingerprint' },
     'app-secret',
+    { expiresIn: '24h' },
   );
 });
 
@@ -190,5 +192,6 @@ test('POST does not restrict the session when 2FA cannot be configured', async (
   expect(mocks.createSecureToken).toHaveBeenCalledWith(
     { userId: 'user-1', role: 'admin', pwd: 'pwd-fingerprint' },
     'app-secret',
+    { expiresIn: '24h' },
   );
 });

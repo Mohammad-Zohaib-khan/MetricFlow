@@ -112,7 +112,11 @@ beforeEach(() => {
   mocks.getBearerToken.mockReturnValue('partial-token');
   mocks.secret.mockReturnValue('app-secret');
   mocks.hash.mockReturnValue('pwd-fingerprint');
-  mocks.parseSecureToken.mockReturnValue({ type: 'partial-auth', userId: 'user-1' });
+  mocks.parseSecureToken.mockReturnValue({
+    type: 'partial-auth',
+    userId: 'user-1',
+    pwd: 'pwd-fingerprint',
+  });
   mocks.getUser.mockResolvedValue({
     id: 'user-1',
     username: 'alice',
@@ -158,6 +162,7 @@ test('POST accepts a token-only payload and completes 2FA verification', async (
   expect(mocks.createSecureToken).toHaveBeenCalledWith(
     { userId: 'user-1', role: 'admin', pwd: 'pwd-fingerprint' },
     'app-secret',
+    { expiresIn: '24h' },
   );
   const data = await response.json();
   expect(data).toMatchObject({

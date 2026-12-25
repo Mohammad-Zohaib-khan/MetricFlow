@@ -7,8 +7,21 @@
 [data-theme="light"],
 [data-theme="dark"],
 .dark {
-  --zen-primary: oklch(62.3% 0.214 259.815);
+  --zen-primary: #735b3c;
   --zen-primary-fg: oklch(98.5% 0 0);
+}
+
+html[data-theme="dark"] {
+  --zen-primary: #d0b791;
+  --zen-primary-fg: #201c18;
+}
+
+html[data-theme="light"],
+:root:not(.dark) {
+  --zen-surface-raised: oklch(98.8% 0.006 80);
+  --zen-surface: oklch(100% 0 0);
+  --zen-surface-sunken: oklch(96.8% 0.012 80);
+  --zen-border: oklch(91% 0.018 80);
 }
 
 /* Zen's rem-based typography and spacing assume the browser's default root size. */
@@ -27,10 +40,29 @@ body {
 
 body {
   font-size: 0.875rem;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
 }
 
 html[style*="padding-right"] {
   padding-right: 0 !important;
+}
+::selection {
+  background: color-mix(in srgb, var(--zen-primary) 24%, transparent);
+}
+:focus-visible {
+  outline: 2px solid var(--zen-primary);
+  outline-offset: 2px;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--zen-fg) 18%, transparent);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  border-radius: 999px;
 }
 
 /* Fix autofill background color to match theme */
@@ -74,6 +106,10 @@ select:is(:-webkit-autofill, :autofill):focus {
 }
 
 @media (max-width: 640px) {
+  body {
+    overflow-x: hidden;
+  }
+
   .rr-controller {
     height: auto !important;
     padding: 8px 0 10px;
@@ -118,3 +154,6 @@ select:is(:-webkit-autofill, :autofill):focus {
     font-size: 12px;
   }
 }
+
+:root { --mf-positive: #416448; --mf-negative: #934c47; }
+[data-theme="dark"] { --mf-positive: #abc9b1; --mf-negative: #f2b1ab; }

@@ -1,10 +1,11 @@
 'use client';
-import { Column, Loading } from '@umami/react-zen';
+import { Loading } from '@umami/react-zen';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { useLoginQuery } from '@/components/hooks';
 import { LoginForm } from './LoginForm';
-import { PropsWithChildren } from 'react';
+import type { PropsWithChildren } from 'react';
+import styles from './LoginPage.module.css';
 
 export function LoginPageWrapper({ children }: PropsWithChildren) {
   const { user, isLoading } = useLoginQuery();
@@ -21,15 +22,20 @@ export function LoginPageWrapper({ children }: PropsWithChildren) {
   }
 
   return (
-    <Column
-      alignItems="center"
-      justifyContent="flex-start"
-      height="100vh"
-      backgroundColor="surface-raised"
-      style={{ paddingTop: '15vh' }}
-    >
-      {children}
-    </Column>
+    <div className={styles.shell}>
+      <section className={styles.story} aria-label="MetricFlow overview">
+        <div className={styles.storyContent}>
+          <div className={styles.eyebrow}>Privacy-first analytics</div>
+          <h1 className={styles.storyTitle}>Turn traffic into clear decisions.</h1>
+          <p className={styles.storyText}>
+            One refined workspace for traffic, engagement and weekly business performance.
+          </p>
+        </div>
+      </section>
+      <main className={styles.formArea}>
+        <div className={styles.formCard}>{children}</div>
+      </main>
+    </div>
   );
 }
 

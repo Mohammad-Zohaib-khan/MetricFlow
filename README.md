@@ -1,135 +1,25 @@
-<p align="center">
-  <img src="https://content.umami.is/website/images/umami-logo.png" alt="Umami Logo" width="100">
-</p>
+# MetricFlow
 
-<h1 align="center">Umami</h1>
+MetricFlow is a self-hosted analytics dashboard that compares two completed weeks, flags changes in engagement and exports the underlying numbers. It extends an existing open-source analytics platform. The original copyright and MIT terms are in [LICENSE](LICENSE).
 
-<p align="center">
-  <i>Umami is an open-source web and product analytics platform. Understand acquisition, behavior, conversion, and retention with privacy-first analytics — no cookies, self-hosted or in the cloud.</i>
-</p>
+![MetricFlow dashboard with synthetic traffic](docs/screenshots/freeze-dashboard.png)
 
-<p align="center">
-  <a href="https://github.com/umami-software/umami/releases"><img src="https://img.shields.io/github/release/umami-software/umami.svg" alt="GitHub Release" /></a>
-  <a href="https://github.com/umami-software/umami/blob/master/LICENSE"><img src="https://img.shields.io/github/license/umami-software/umami.svg" alt="MIT License" /></a>
-  <a href="https://github.com/umami-software/umami/actions"><img src="https://img.shields.io/github/actions/workflow/status/umami-software/umami/ci.yml" alt="Build Status" /></a>
-  <a href="https://cloud.umami.is/share/LGazGOecbDtaIwDr/umami.is" style="text-decoration: none;"><img src="https://img.shields.io/badge/Try%20Demo%20Now-Click%20Here-brightgreen" alt="Umami Demo" /></a>
-</p>
+## Run locally
 
----
+Use Docker Desktop with Linux containers and Compose. Copy the environment template to an untracked .env file. Set LOCAL_DB_PASSWORD, APP_SECRET and TWO_FACTOR_ENCRYPTION_KEY to independent random 64-character hexadecimal strings. Use the same database password in DATABASE_URL. Generate each with the following command.
 
-## 🚀 Getting Started
-
-A detailed getting started guide can be found at [umami.is/docs](https://umami.is/docs/).
-
----
-
-## 🛠 Installing from Source
-
-### Requirements
-
-- A server with Node.js version 20.19+ (22 LTS recommended).
-- A PostgreSQL database version v12.14+.
-
-### Get the source code and install packages
-
-```bash
-git clone https://github.com/umami-software/umami.git
-cd umami
-pnpm install
+```sh
+node -p "require('node:crypto').randomBytes(32).toString('hex')"
 ```
 
-### Configure Umami
+Run `docker compose -p metricflow up -d --build` on a clean machine. The local project uses a named database volume. Check the [heartbeat](http://localhost:3100/api/heartbeat), open [MetricFlow](http://localhost:3100/) and use [Mailpit](http://localhost:8025/) for local mail. Change the seeded admin password immediately. Keep the stack private. The test Compose file uses temporary storage and must never be used to manage the persistent demo.
 
-Create an `.env` file with the following:
+## Engineering scope
 
-```bash
-DATABASE_URL=connection-url
-APP_SECRET=random-string  # generate with: openssl rand -hex 32
-```
+- The upstream project provides the tracker, event storage, most SQL aggregations, platform and team permissions, reports and two-factor authentication.
+- MetricFlow adds the branded application entry, verification and recovery by email, Google login integration, session hardening, the 30-day dashboard, weekly comparisons, alert thresholds and CSV safeguards.
+- [Release evidence, configuration, demo and resume](docs/portfolio/RELEASE.md) | [Architecture](docs/portfolio/ARCHITECTURE.md) | [Interview notes](docs/portfolio/INTERVIEW_GUIDE.md) | [Screenshots](docs/screenshots/)
 
-The connection URL format:
+## Development
 
-```bash
-postgresql://username:mypassword@localhost:5432/mydb
-```
-
-### Build the Application
-
-```bash
-pnpm run build
-```
-
-The build step will create tables in your database if you are installing for the first time. It will also create a login user with username **admin** and password **umami**. You will be required to change this password after signing in.
-
-### Start the Application
-
-```bash
-pnpm run start
-```
-
-By default, this will launch the application on `http://localhost:3000`. You will need to either [proxy](https://docs.nginx.com/nginx/admin-guide/web-server/reverse-proxy/) requests from your web server or change the [port](https://nextjs.org/docs/api-reference/cli#production) to serve the application directly.
-
-To bind to the `HOSTNAME` and `PORT` set in your `.env` file, start with `pnpm run start:env` instead.
-
----
-
-## 🐳 Installing with Docker
-
-Umami provides Docker images as well as a Docker compose file for easy deployment.
-
-Docker image:
-
-```bash
-docker pull docker.umami.is/umami-software/umami:latest
-```
-
-Docker compose (Runs Umami with a PostgreSQL database):
-
-```bash
-docker compose up -d
-```
-
----
-
-## 🔄 Getting Updates
-
-To get the latest features, simply do a pull, install any new dependencies, and rebuild:
-
-```bash
-git pull
-pnpm install
-pnpm build
-```
-
-To update the Docker image, simply pull the new images and rebuild:
-
-```bash
-docker compose pull
-docker compose up --force-recreate -d
-```
-
----
-
-## 🛟 Support
-
-<p align="center">
-  <a href="https://github.com/umami-software/umami"><img src="https://img.shields.io/badge/GitHub--blue?style=social&logo=github" alt="GitHub" /></a>
-  <a href="https://twitter.com/umami_software"><img src="https://img.shields.io/badge/Twitter--blue?style=social&logo=twitter" alt="Twitter" /></a>
-  <a href="https://linkedin.com/company/umami-software"><img src="https://img.shields.io/badge/LinkedIn--blue?style=social&logo=linkedin" alt="LinkedIn" /></a>
-  <a href="https://umami.is/discord"><img src="https://img.shields.io/badge/Discord--blue?style=social&logo=discord" alt="Discord" /></a>
-</p>
-
-[release-shield]: https://img.shields.io/github/release/umami-software/umami.svg
-[releases-url]: https://github.com/umami-software/umami/releases
-[license-shield]: https://img.shields.io/github/license/umami-software/umami.svg
-[license-url]: https://github.com/umami-software/umami/blob/master/LICENSE
-[build-shield]: https://img.shields.io/github/actions/workflow/status/umami-software/umami/ci.yml
-[build-url]: https://github.com/umami-software/umami/actions
-[github-shield]: https://img.shields.io/badge/GitHub--blue?style=social&logo=github
-[github-url]: https://github.com/umami-software/umami
-[twitter-shield]: https://img.shields.io/badge/Twitter--blue?style=social&logo=twitter
-[twitter-url]: https://twitter.com/umami_software
-[linkedin-shield]: https://img.shields.io/badge/LinkedIn--blue?style=social&logo=linkedin
-[linkedin-url]: https://linkedin.com/company/umami-software
-[discord-shield]: https://img.shields.io/badge/Discord--blue?style=social&logo=discord
-[discord-url]: https://discord.com/invite/4dz4zcXYrQ
+Use Node 24 and Corepack with the pinned package manager. Run `corepack pnpm install --frozen-lockfile`, point DATABASE_URL at a dedicated local PostgreSQL database and run `corepack pnpm db:migrate`. Set APP_URL to the browser origin. Run `corepack pnpm dev --port 3100` only if that port is free. See the release report for local mail configuration and isolated integration tests.

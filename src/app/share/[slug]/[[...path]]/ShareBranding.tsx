@@ -1,15 +1,15 @@
 'use client';
 import { Icon, Row, Text } from '@umami/react-zen';
 import { useShare } from '@/components/hooks';
-import { Logo } from '@/components/svg';
+import { MetricFlowLogo } from '@/components/svg';
 
 const LOGO_SIZE = { sm: 24, md: 32, lg: 40 };
 const TEXT_SIZE = { sm: 'sm', md: 'base', lg: 'lg' } as const;
 
 export function ShareBranding({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
   const share = useShare();
-  const logoDomain = share?.whiteLabel?.domainName || 'https://umami.is';
-  const logoName = share?.whiteLabel?.displayName || 'umami';
+  const logoDomain = share?.whiteLabel?.domainName || 'https://metricflow.local';
+  const logoName = share?.whiteLabel?.displayName || 'MetricFlow';
   const logoImage = share?.whiteLabel?.logoUrl;
   const height = LOGO_SIZE[size];
 
@@ -20,7 +20,7 @@ export function ShareBranding({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
           <img src={logoImage} alt={logoName} style={{ height }} />
         ) : (
           <Icon>
-            <Logo />
+            <MetricFlowLogo />
           </Icon>
         )}
         <Text size={TEXT_SIZE[size]} weight="bold">

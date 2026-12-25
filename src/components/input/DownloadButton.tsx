@@ -2,6 +2,7 @@ import { Button, Icon, Text, Tooltip, TooltipTrigger } from '@umami/react-zen';
 import Papa from 'papaparse';
 import { useMessages } from '@/components/hooks';
 import { Download } from '@/components/icons';
+import { sanitizeCsvRows } from '@/lib/csv';
 
 export function DownloadButton({
   filename = 'data',
@@ -14,12 +15,15 @@ export function DownloadButton({
   const { t, labels } = useMessages();
 
   const handleClick = async () => {
-    downloadCsv(`${filename}.csv`, Papa.unparse(data));
+    downloadCsv(
+      `${filename}.csv`,
+      Papa.unparse(Array.isArray(data) ? sanitizeCsvRows(data) : data),
+    );
   };
 
   return (
     <TooltipTrigger delay={0}>
-      <Button variant="quiet" onClick={handleClick} isDisabled={!data || data.length === 0}>
+      <Button aria-label="Download CSV" variant="quiet" onClick={handleClick} isDisabled={!data || data.length === 0}>
         <Icon>
           <Download />
         </Icon>

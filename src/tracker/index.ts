@@ -315,9 +315,12 @@ type MetricEntry = PerformanceEntry & {
   const autoPageview = config('auto-pageview') !== _false;
 
   const domains = domain.split(',').map(n => n.trim());
+  const collectApiHost = '__COLLECT_API_HOST__';
+  const configuredHost =
+    collectApiHost.startsWith('__COLLECT_API_HOST') ? '' : collectApiHost;
   const host =
     hostUrl ||
-    '__COLLECT_API_HOST__' ||
+    configuredHost ||
     (currentScript ? currentScript.src.split('/').slice(0, -1).join('/') : '');
 
   if (!currentScript && !host) return;

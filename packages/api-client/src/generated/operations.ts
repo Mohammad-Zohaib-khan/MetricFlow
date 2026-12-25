@@ -325,6 +325,14 @@ export const operations = {
     ],
     hasBody: false,
   },
+  getAuthGoogleCallback: {
+    operationId: 'getAuthGoogleCallback',
+    method: 'get',
+    path: '/api/auth/google/callback',
+    pathParams: [],
+    queryParams: [],
+    hasBody: false,
+  },
   getBoard: {
     operationId: 'getBoard',
     method: 'get',
@@ -3216,6 +3224,45 @@ export const operations = {
     ],
     hasBody: false,
   },
+  getWebsitesWebsiteIdWeeklyKpi: {
+    operationId: 'getWebsitesWebsiteIdWeeklyKpi',
+    method: 'get',
+    path: '/api/websites/{websiteId}/weekly-kpi',
+    pathParams: ['websiteId'],
+    queryParams: [
+      'weekEndAt',
+      'timezone',
+      'visitorDeclineThreshold',
+      'eventDeclineThreshold',
+      'bounceIncreaseThreshold',
+      'path',
+      'referrer',
+      'title',
+      'query',
+      'os',
+      'browser',
+      'device',
+      'country',
+      'region',
+      'city',
+      'tag',
+      'hostname',
+      'distinctId',
+      'language',
+      'event',
+      'utmSource',
+      'utmMedium',
+      'utmCampaign',
+      'utmContent',
+      'utmTerm',
+      'excludeBounce',
+      'segment',
+      'cohort',
+      'eventType',
+      'match',
+    ],
+    hasBody: false,
+  },
   getWebsiteUtmMetrics: {
     operationId: 'getWebsiteUtmMetrics',
     method: 'get',
@@ -3320,6 +3367,54 @@ export const operations = {
     pathParams: [],
     queryParams: [],
     hasBody: false,
+  },
+  postAuthGoogleStart: {
+    operationId: 'postAuthGoogleStart',
+    method: 'post',
+    path: '/api/auth/google/start',
+    pathParams: [],
+    queryParams: [],
+    hasBody: false,
+  },
+  postAuthPasswordRecoveryConfirm: {
+    operationId: 'postAuthPasswordRecoveryConfirm',
+    method: 'post',
+    path: '/api/auth/password-recovery/confirm',
+    pathParams: [],
+    queryParams: [],
+    hasBody: true,
+  },
+  postAuthPasswordRecoveryRequest: {
+    operationId: 'postAuthPasswordRecoveryRequest',
+    method: 'post',
+    path: '/api/auth/password-recovery/request',
+    pathParams: [],
+    queryParams: [],
+    hasBody: true,
+  },
+  postAuthRegister: {
+    operationId: 'postAuthRegister',
+    method: 'post',
+    path: '/api/auth/register',
+    pathParams: [],
+    queryParams: [],
+    hasBody: true,
+  },
+  postAuthVerifyEmailConfirm: {
+    operationId: 'postAuthVerifyEmailConfirm',
+    method: 'post',
+    path: '/api/auth/verify-email/confirm',
+    pathParams: [],
+    queryParams: [],
+    hasBody: true,
+  },
+  postAuthVerifyEmailRequest: {
+    operationId: 'postAuthVerifyEmailRequest',
+    method: 'post',
+    path: '/api/auth/verify-email/request',
+    pathParams: [],
+    queryParams: [],
+    hasBody: true,
   },
   record: {
     operationId: 'record',
@@ -3981,6 +4076,18 @@ export abstract class GeneratedUmamiClient {
     options?: RequestOptions,
   ): Promise<OperationOutput<'exportWebsite'>> {
     return this.execute('exportWebsite', input, options);
+  }
+
+  /**
+   * Get auth google callback
+   * Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+   * `GET /api/auth/google/callback`
+   */
+  getAuthGoogleCallback(
+    input?: OperationInput<'getAuthGoogleCallback'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'getAuthGoogleCallback'>> {
+    return this.execute('getAuthGoogleCallback', input, options);
   }
 
   /**
@@ -5352,6 +5459,17 @@ export abstract class GeneratedUmamiClient {
   }
 
   /**
+   * Get websites website id weekly kpi
+   * `GET /api/websites/{websiteId}/weekly-kpi`
+   */
+  getWebsitesWebsiteIdWeeklyKpi(
+    input: OperationInput<'getWebsitesWebsiteIdWeeklyKpi'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'getWebsitesWebsiteIdWeeklyKpi'>> {
+    return this.execute('getWebsitesWebsiteIdWeeklyKpi', input, options);
+  }
+
+  /**
    * Get website UTM metrics
    * Returns pageview counts grouped by a UTM parameter, such as source, medium, campaign, term, or content, for the selected date range.
    * `GET /api/websites/{websiteId}/utm/metrics`
@@ -5433,6 +5551,78 @@ export abstract class GeneratedUmamiClient {
     options?: RequestOptions,
   ): Promise<OperationOutput<'logout'>> {
     return this.execute('logout', input, options);
+  }
+
+  /**
+   * Create or update auth google start
+   * Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+   * `POST /api/auth/google/start`
+   */
+  postAuthGoogleStart(
+    input?: OperationInput<'postAuthGoogleStart'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'postAuthGoogleStart'>> {
+    return this.execute('postAuthGoogleStart', input, options);
+  }
+
+  /**
+   * Create or update auth password recovery confirm
+   * Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+   * `POST /api/auth/password-recovery/confirm`
+   */
+  postAuthPasswordRecoveryConfirm(
+    input: OperationInput<'postAuthPasswordRecoveryConfirm'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'postAuthPasswordRecoveryConfirm'>> {
+    return this.execute('postAuthPasswordRecoveryConfirm', input, options);
+  }
+
+  /**
+   * Create or update auth password recovery request
+   * Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+   * `POST /api/auth/password-recovery/request`
+   */
+  postAuthPasswordRecoveryRequest(
+    input: OperationInput<'postAuthPasswordRecoveryRequest'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'postAuthPasswordRecoveryRequest'>> {
+    return this.execute('postAuthPasswordRecoveryRequest', input, options);
+  }
+
+  /**
+   * Create or update auth register
+   * Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+   * `POST /api/auth/register`
+   */
+  postAuthRegister(
+    input: OperationInput<'postAuthRegister'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'postAuthRegister'>> {
+    return this.execute('postAuthRegister', input, options);
+  }
+
+  /**
+   * Create or update auth verify email confirm
+   * Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+   * `POST /api/auth/verify-email/confirm`
+   */
+  postAuthVerifyEmailConfirm(
+    input: OperationInput<'postAuthVerifyEmailConfirm'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'postAuthVerifyEmailConfirm'>> {
+    return this.execute('postAuthVerifyEmailConfirm', input, options);
+  }
+
+  /**
+   * Create or update auth verify email request
+   * Generated from the App Router handler and its request-validation source. Add a colocated contract.ts to supply exact response models and curated documentation.
+   * `POST /api/auth/verify-email/request`
+   */
+  postAuthVerifyEmailRequest(
+    input: OperationInput<'postAuthVerifyEmailRequest'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'postAuthVerifyEmailRequest'>> {
+    return this.execute('postAuthVerifyEmailRequest', input, options);
   }
 
   /**

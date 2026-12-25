@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { getTestRouter } from '@/test/navigation';
 import RootPage from './page';
@@ -11,11 +11,13 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-// With no token the user can't be logged in, so going via /websites only flashes it before /login.
-test('sends visitors without a token straight to login', () => {
+test('offers anonymous visitors direct sign-in and registration on the landing page', () => {
   render(<RootPage />);
-
-  expect(getTestRouter().replace).toHaveBeenCalledWith('/login');
+  expect(getTestRouter().replace).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+  expect(getTestRouter().push).toHaveBeenCalledWith('/login');
+  fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
+  expect(getTestRouter().push).toHaveBeenCalledWith('/register');
 });
 
 test('sends logged-in users to their websites', () => {

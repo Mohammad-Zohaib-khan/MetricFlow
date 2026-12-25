@@ -228,6 +228,7 @@ export default withNextIntl({
     ignoreBuildErrors: true,
   },
   experimental: {
+    ...(process.env.BUILD_CPUS && { cpus: Number(process.env.BUILD_CPUS) }),
     useTypeScriptCli: true,
   },
   async headers() {

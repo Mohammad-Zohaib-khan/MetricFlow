@@ -58,7 +58,11 @@ export function Panel({
       position="relative"
       gap
       {...props}
-      style={{ ...style, ...(isFullscreen ? fullscreenStyles : { height, width }) }}
+      style={{
+        boxShadow: '0 1px 2px rgba(82, 63, 25, 0.05), 0 12px 32px rgba(82, 63, 25, 0.035)',
+        ...style,
+        ...(isFullscreen ? fullscreenStyles : { height, width }),
+      }}
     >
       {title && <Heading>{title}</Heading>}
       {description && <Text color="muted">{description}</Text>}

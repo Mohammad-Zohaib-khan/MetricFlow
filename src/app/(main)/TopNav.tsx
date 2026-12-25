@@ -1,7 +1,7 @@
 'use client';
-import { Icon, Row } from '@umami/react-zen';
+import { Button, Icon, Row, useTheme } from '@umami/react-zen';
 import { useNavigation } from '@/components/hooks';
-import { Minus } from '@/components/icons';
+import { Minus, Moon, Sun } from '@/components/icons';
 import { BoardSelect } from '@/components/input/BoardSelect';
 import { LinkSelect } from '@/components/input/LinkSelect';
 import { PixelSelect } from '@/components/input/PixelSelect';
@@ -10,6 +10,7 @@ import { WebsiteSelect } from '@/components/input/WebsiteSelect';
 
 export function TopNav() {
   const { websiteId, linkId, pixelId, boardId, teamId, router, renderUrl } = useNavigation();
+  const { theme, setTheme } = useTheme();
 
   const navigateToEntity = (basePath: string, value: string | number | null) => {
     if (value === null || value === undefined || value === '') {
@@ -47,24 +48,39 @@ export function TopNav() {
       width="100%"
       zIndex={100}
       backgroundColor="surface-raised"
+      style={{
+        borderBottom: '1px solid color-mix(in srgb, var(--zen-fg) 8%, transparent)',
+        backdropFilter: 'blur(12px)',
+      }}
     >
-      <Row alignItems="center">
-        <TeamsButton />
+      <Row alignItems="center" style={{ minWidth: 0 }}>
+        <Row display={{ base: 'none', lg: 'flex' }}>
+          <TeamsButton />
+        </Row>
         {(websiteId || linkId || pixelId || boardId) && (
           <>
-            <Icon size="sm" color="muted" rotate={90} style={{ opacity: 0.7, margin: '0 6px' }}>
-              <Minus />
-            </Icon>
+            <Row display={{ base: 'none', lg: 'flex' }}>
+              <Icon
+                size="sm"
+                color="muted"
+                rotate={90}
+                style={{ opacity: 0.7, margin: '0 6px' }}
+              >
+                <Minus />
+              </Icon>
+            </Row>
             {websiteId && (
-              <WebsiteSelect
-                websiteId={websiteId}
-                teamId={teamId}
-                includeTeams={!teamId}
-                onChange={handleWebsiteChange}
-                buttonProps={{
-                  style: { minWidth: 200, maxWidth: 200 },
-                }}
-              />
+              <Row display={{ base: 'none', md: 'flex' }}>
+                <WebsiteSelect
+                  websiteId={websiteId}
+                  teamId={teamId}
+                  includeTeams={!teamId}
+                  onChange={handleWebsiteChange}
+                  buttonProps={{
+                    style: { minWidth: 200, maxWidth: 200 },
+                  }}
+                />
+              </Row>
             )}
             {linkId && (
               <LinkSelect
@@ -104,6 +120,16 @@ export function TopNav() {
             )}
           </>
         )}
+      </Row>
+      <Row marginLeft="auto" paddingRight={{ base: '1', md: '0' }}>
+        <Button
+          aria-label={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
+          variant="quiet"
+          size="sm"
+          onPress={() => setTheme(theme === 'light' ? 'dark' : 'light')}
+        >
+          <Icon>{theme === 'light' ? <Moon /> : <Sun />}</Icon>
+        </Button>
       </Row>
       <div
         style={{

@@ -12,6 +12,7 @@ import { getTwoFactorConfigurationError, isTwoFactorConfigured } from '@/lib/two
 import { getTwoFactorRequiredReason } from '@/lib/two-factor/policy';
 import { getAllUserTeams, getUserByUsername } from '@/queries/prisma';
 import { loginRequestSchema } from './schema';
+import { clearLoginAttempts, isLoginBlocked, recordFailedLogin } from '@/lib/login-rate-limit';
 
 export async function POST(request: Request) {
   const { body, error } = await parseRequest(request, loginRequestSchema, { skipAuth: true });
@@ -21,12 +22,28 @@ export async function POST(request: Request) {
   }
 
   const { username, password } = body;
+  const identifier = username.toLowerCase();
+
+  if (await isLoginBlocked(identifier)) {
+    return new Response(
+      JSON.stringify({
+        error: {
+          message: 'Too many login attempts. Try again later.',
+          code: 'too-many-login-attempts',
+          status: 429,
+        },
+      }),
+      { status: 429, headers: { 'Content-Type': 'application/json' } },
+    );
+  }
 
   const user = await getUserByUsername(username, { includePassword: true });
 
-  if (!user || !checkPassword(password, user.password)) {
+  if (!user || (user.email && !user.emailVerifiedAt) || !checkPassword(password, user.password)) {
+    await recordFailedLogin(identifier);
     return unauthorized({ code: 'incorrect-username-password' });
   }
+  await clearLoginAttempts(identifier);
 
   const { id, role, createdAt } = user;
   const passwordChangeRequired = hasDefaultPassword(user);
@@ -43,7 +60,7 @@ export async function POST(request: Request) {
     }
 
     const partialToken = createSecureToken(
-      { userId: id, type: PARTIAL_AUTH_TOKEN_TYPE },
+      { userId: id, type: PARTIAL_AUTH_TOKEN_TYPE, pwd:hash(user.password) },
       secret(),
       {
         expiresIn: '5m',
@@ -64,7 +81,7 @@ export async function POST(request: Request) {
   if (redis.enabled) {
     token = await saveAuth(session);
   } else {
-    token = createSecureToken(session, secret());
+    token = createSecureToken(session, secret(), { expiresIn: '24h' });
   }
 
   const teams = await addTeamBillingStatus(await getAllUserTeams(id));

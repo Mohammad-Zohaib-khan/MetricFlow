@@ -14,9 +14,10 @@ export function SSOPage() {
   const router = useRouter();
   const search = useSearchParams();
   const url = search.get('url');
-  const token = search.get('token');
+  const queryToken = search.get('token');
 
   useEffect(() => {
+    const token = queryToken || new URLSearchParams(window.location.hash.slice(1)).get('token');
     if (url && token) {
       if (!isSafeRedirectUrl(url)) {
         router.push('/');
@@ -24,9 +25,9 @@ export function SSOPage() {
       }
 
       setClientAuthToken(token);
-      router.push(url);
+      router.replace(url);
     }
-  }, [router, url, token]);
+  }, [router, url, queryToken]);
 
   return <Loading placement="absolute" />;
 }
